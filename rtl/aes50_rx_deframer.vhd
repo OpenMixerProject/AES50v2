@@ -142,6 +142,8 @@ architecture rtl of aes50_rx_deframer is
 	-- context RAM holding the partly received pair of every LC
 	signal pair_a, pair_b		: std_logic_vector(23 downto 0);
 	signal pair_ctx_ram			: pair_ctx_ram_t;
+	attribute ram_style : string;
+	attribute ram_style of pair_ctx_ram : signal is "distributed";
 	signal ctx_rd_lc			: unsigned(4 downto 0);
 	signal ctx_rd_data			: std_logic_vector(47 downto 0);
 
@@ -320,6 +322,9 @@ begin
 							if frame_assm = '1' then			-- an ASSM frame starts a block
 								synced		<= '1';
 								second_half	<= '0';
+							end if;
+							if fs48_i = '1' then				-- 48k / 96k: every frame is a whole block, no ASSM needed
+								synced		<= '1';
 							end if;
 							if frame_assm = '1' or fs48_i = '1' or second_half = '0' then
 								block_ok	<= '1';
